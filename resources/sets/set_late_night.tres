@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/SetData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "set_late_night"
+display_name = "深夜加班組"
+era = "modern"
+description = "收據、耳機、冷掉的茶——今晚也辛苦了。"
+required_item_ids = PackedStringArray("receipt", "tangled_earphones", "thermos")
+unlock_decor_ids = PackedStringArray("decor_back_cabinet_top_lamp")
+unlock_ambient_ids = PackedStringArray("amb_night_hum")

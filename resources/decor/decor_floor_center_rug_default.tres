@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DecorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/DecorData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "decor_floor_center_rug_default"
+display_name = "中央地毯（預設）"
+anchor_id = "floor_center_rug"
+era = "any"
+material_type = "fabric"
+icon_path = "res://assets/placeholders/decor/decor_floor_center_rug_default.png"
+is_default = true

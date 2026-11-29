@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DecorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/DecorData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "decor_window_sill_default"
+display_name = "窗台擺件（預設）"
+anchor_id = "window_sill"
+era = "any"
+material_type = "glass"
+icon_path = "res://assets/placeholders/decor/decor_window_sill_default.png"
+is_default = true

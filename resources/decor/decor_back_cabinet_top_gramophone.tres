@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DecorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/DecorData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "decor_back_cabinet_top_gramophone"
+display_name = "復古留聲機"
+anchor_id = "back_cabinet_top"
+era = "retro"
+material_type = "metal"
+icon_path = "res://assets/placeholders/decor/decor_back_cabinet_top_gramophone.png"
+is_default = false

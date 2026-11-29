@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/SetData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "set_nostalgia"
+display_name = "懷舊時光組"
+era = "retro"
+description = "指針滴答、唱針沙沙，時間在這裡慢了下來。"
+required_item_ids = PackedStringArray("pocket_watch", "vinyl_record", "wind_chime")
+unlock_decor_ids = PackedStringArray("decor_back_cabinet_top_gramophone")
+unlock_ambient_ids = PackedStringArray("amb_vinyl_tick")

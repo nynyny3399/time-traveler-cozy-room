@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DecorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/DecorData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "decor_back_cabinet_top_lamp"
+display_name = "雨夜小檯燈"
+anchor_id = "back_cabinet_top"
+era = "modern"
+material_type = "metal"
+icon_path = "res://assets/placeholders/decor/decor_back_cabinet_top_lamp.png"
+is_default = false

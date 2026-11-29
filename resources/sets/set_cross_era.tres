@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SetData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/SetData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "set_cross_era"
+display_name = "時空旅人組"
+era = "cross"
+description = "跨越時代的戰利品，湊在一起竟意外和諧。"
+required_item_ids = PackedStringArray("roman_amphora", "quill_pen", "hologram_cat")
+unlock_decor_ids = PackedStringArray("decor_wall_right_shelf_showcase")
+unlock_ambient_ids = PackedStringArray("amb_rift_drone")

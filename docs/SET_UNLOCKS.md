@@ -42,7 +42,7 @@ GDD 提過的後續音軌（V1.0 候補，不在 MVP）：蒸汽懷錶滴答、�
 
 ## 3. 資料結構草案（供 M4 與 Claude Code 產檔用）
 
-新增兩個 `Resource` 類別（尚未建立，待你確認後我可一併建立並產出 3 組佔位 `.tres`）：
+兩個 `Resource` 類別已建立（`resources/DecorData.gd`、`resources/SetData.gd`），並已產出 9 個 `resources/decor/*.tres`（6 預設＋3 解鎖款）與 3 個 `resources/sets/*.tres`；以下為草案摘要，實際欄位以程式碼為準（另有 `material_type`、`SetData.era`/`description`、`is_complete()`）：
 
 ```gdscript
 # resources/DecorData.gd
@@ -63,7 +63,7 @@ class_name SetData extends Resource
 @export var unlock_ambient_ids: PackedStringArray
 ```
 
-預計產檔位置：`resources/decor/*.tres`（DecorData）、`resources/sets/*.tres`（SetData）。
+產檔位置：`resources/decor/*.tres`（DecorData）、`resources/sets/*.tres`（SetData）。
 
 ### 存檔欄位建議（`user://save.json`）
 
