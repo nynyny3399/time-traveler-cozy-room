@@ -11,6 +11,8 @@ extends Control
 signal background_drag_input(event: InputEvent)
 signal suitcase_clicked()
 signal sorting_zone_clicked(zone_id: String)
+signal travel_dispatch_requested()
+signal travel_recall_requested()
 
 # 6 錨點相對比例（對應 2 面牆娃娃屋 1280x720 座標系）
 const ANCHOR_LAYOUTS: Array[Dictionary] = [
@@ -112,11 +114,16 @@ const ERA_PALETTES: Dictionary = {
 
 var _anchor_nodes: Dictionary = {} # anchor_id -> PanelContainer
 var _hotspot_nodes: Dictionary = {} # zone_id -> PanelContainer
+var _hotspot_labels: Dictionary = {} # zone_id -> Label
 var _era_bar: PanelContainer = null
 var _era_buttons: Dictionary = {} # era -> Button
 var _current_palette: Dictionary = ERA_PALETTES["retro"]
 var _is_mini_mode: bool = false
 var _idle_tween: Tween = null
+var _travel_state: String = "idle"
+var _travel_remaining_sec: int = 0
+var _ticket_current: int = 0
+var _ticket_required: int = 2
 
 
 func _ready() -> void:
@@ -172,8 +179,12 @@ func _ready() -> void:
 	EventBus.era_skin_changed.connect(_apply_era_skin)
 	EventBus.save_reset.connect(_refresh_all)
 	EventBus.window_mode_changed.connect(_on_window_mode_changed)
+	EventBus.travel_state_changed.connect(_on_travel_state_changed)
+	EventBus.travel_ticket_changed.connect(_on_travel_ticket_changed)
+	EventBus.home_zone_state_changed.connect(_on_home_zone_state_changed)
 
 	_refresh_all()
+	_refresh_travel_visuals()
 	call_deferred("_start_traveler_idle_tween")
 
 
@@ -281,6 +292,7 @@ func _build_sorting_hotspots() -> void:
 		if _suitcase_hint != null:
 			move_child(panel, _suitcase_hint.get_index())
 		_hotspot_nodes[zone_id] = panel
+		_hotspot_labels[zone_id] = lbl
 
 
 func _on_hotspot_gui_input(event: InputEvent, zone_id: String, material_type: String, panel: PanelContainer) -> void:
@@ -500,15 +512,78 @@ func _setup_interactive_placeholder(node: Control, material_type: String) -> voi
 	node.gui_input.connect(_on_placeholder_clicked.bind(node, material_type))
 
 
+func _on_travel_state_changed(state: String, _destination_id: String, _target_era: String, remaining_sec: int) -> void:
+	_travel_state = state
+	_travel_remaining_sec = remaining_sec
+	_refresh_travel_visuals()
+
+
+func _on_travel_ticket_changed(current: int, required: int) -> void:
+	_ticket_current = current
+	_ticket_required = required
+	_refresh_travel_visuals()
+
+
+func _on_home_zone_state_changed(zone_id: String, is_ready: bool) -> void:
+	if not _hotspot_nodes.has(zone_id):
+		return
+	var panel: PanelContainer = _hotspot_nodes[zone_id] as PanelContainer
+	var lbl: Label = _hotspot_labels.get(zone_id, null) as Label
+	var base_title: String = "書桌一區" if zone_id == "desk" else "床邊一區"
+	if lbl != null:
+		lbl.text = "%s\n✨ 有點亂了" % base_title if is_ready else "%s\n清爽中 (可重整)" % base_title
+	var style: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	if style != null:
+		style.border_color = Color(0.98, 0.88, 0.56, 0.96) if is_ready else Color(0.80, 0.80, 0.78, 0.45)
+		style.border_width_left = 2 if is_ready else 1
+		style.border_width_top = 2 if is_ready else 1
+		style.border_width_right = 2 if is_ready else 1
+		style.border_width_bottom = 2 if is_ready else 1
+		panel.add_theme_stylebox_override("panel", style)
+
+
+func _refresh_travel_visuals() -> void:
+	var traveler_label: Label = _traveler_box.get_node_or_null("TravelerLabel") as Label if _traveler_box != null else null
+	var suitcase_label: Label = _suitcase_hint.get_node_or_null("SuitcaseLabel") as Label if _suitcase_hint != null else null
+
+	if _travel_state == "traveling":
+		var mins: int = int(_travel_remaining_sec / 60.0)
+		var secs: int = _travel_remaining_sec % 60
+		if traveler_label != null:
+			traveler_label.text = "✈️ 出國掃貨中\n%02d:%02d\n(點我立刻回來)" % [mins, secs]
+		if suitcase_label != null:
+			suitcase_label.text = "✈️ 旅人掃貨中 (點我立刻回來)"
+	elif _travel_state == "suitcase_ready":
+		if traveler_label != null:
+			traveler_label.text = "時空旅人\n(滿載而歸!)"
+		if suitcase_label != null:
+			suitcase_label.text = "🎁 戰利品爆滿！(點我開箱)"
+	else:
+		if traveler_label != null:
+			traveler_label.text = "時空旅人\n(待機中)"
+		if suitcase_label != null:
+			if _ticket_current >= _ticket_required:
+				suitcase_label.text = "✈️ 機票集滿！(選願望景點)"
+			else:
+				suitcase_label.text = "✈️ 機票 %d/%d (收自宅集滿)" % [_ticket_current, _ticket_required]
+
+
 func _on_placeholder_clicked(event: InputEvent, node: Control, material_type: String) -> void:
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			AudioManager.play_sfx_by_material(material_type)
 			_play_bounce_tween(node)
-			if node == _suitcase_hint:
+			if node == _traveler_box and _travel_state == "traveling":
+				travel_recall_requested.emit()
+			elif node == _suitcase_hint:
 				suitcase_clicked.emit()
-				sorting_zone_clicked.emit("travel_suitcase")
+				if _travel_state == "suitcase_ready":
+					sorting_zone_clicked.emit("travel_suitcase")
+				elif _travel_state == "traveling":
+					travel_recall_requested.emit()
+				else:
+					travel_dispatch_requested.emit()
 
 
 func _play_bounce_tween(node: Control) -> void:

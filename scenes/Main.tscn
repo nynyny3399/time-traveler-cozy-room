@@ -1,10 +1,11 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/WindowController.gd" id="2_win"]
 [ext_resource type="Script" path="res://scripts/HomeRoomView.gd" id="3_room"]
 [ext_resource type="Script" path="res://scripts/AudioMixerPanel.gd" id="4_mixer"]
 [ext_resource type="PackedScene" path="res://scenes/SortingScene.tscn" id="5_sorting"]
+[ext_resource type="Script" path="res://scripts/LoopManager.gd" id="6_loop"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 bg_color = Color(0.18, 0.15, 0.14, 0.92)
@@ -97,6 +98,10 @@ script = ExtResource("1_main")
 [node name="WindowController" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("2_win")
+
+[node name="LoopManager" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_loop")
 
 [node name="MainLayout" type="VBoxContainer" parent="."]
 layout_mode = 1

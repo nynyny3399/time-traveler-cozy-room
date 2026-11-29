@@ -47,6 +47,8 @@ var _sorted_ids: Array[String] = []
 var _total_count: int = 0
 var _session_active: bool = false
 var _current_zone_id: String = "travel_suitcase"
+var _current_era: String = ""
+var _custom_zone_title: String = ""
 var _zoom_tween: Tween = null
 
 
@@ -102,10 +104,16 @@ func _load_all_item_resources() -> void:
 	dir.list_dir_end()
 
 
-func open_zone(zone_id: String) -> void:
+func open_zone(zone_id: String, target_era: String = "", zone_display_title: String = "") -> void:
 	var normalized_id: String = zone_id if ZONE_CONFIGS.has(zone_id) else "travel_suitcase"
-	var switched_zone: bool = normalized_id != _current_zone_id
+	var switched_zone: bool = (
+		normalized_id != _current_zone_id
+		or target_era != _current_era
+		or zone_display_title != _custom_zone_title
+	)
 	_current_zone_id = normalized_id
+	_current_era = target_era
+	_custom_zone_title = zone_display_title
 	if switched_zone or not _session_active or _sorted_ids.size() >= _total_count:
 		start_new_session()
 	else:
@@ -114,7 +122,7 @@ func open_zone(zone_id: String) -> void:
 
 
 func ensure_session_started() -> void:
-	open_zone(_current_zone_id)
+	open_zone(_current_zone_id, _current_era, _custom_zone_title)
 
 
 func _play_zoom_in_transition() -> void:
@@ -144,7 +152,7 @@ func start_new_session() -> void:
 	_sorted_ids.clear()
 	_session_active = true
 
-	var spawn_list: Array[ItemData] = _all_items.duplicate()
+	var spawn_list: Array[ItemData] = _build_session_item_pool(_current_zone_id, _current_era)
 	spawn_list.shuffle()
 	_total_count = spawn_list.size()
 
@@ -193,6 +201,71 @@ func start_new_session() -> void:
 
 	var zone_cfg: Dictionary = ZONE_CONFIGS.get(_current_zone_id, ZONE_CONFIGS["travel_suitcase"]) as Dictionary
 	_toast_label.text = String(zone_cfg.get("intro", "拖曳物品進對應箱子，或單擊物品自動歸位。"))
+
+
+func _build_session_item_pool(zone_id: String, target_era: String) -> Array[ItemData]:
+	var modern_pool: Array[ItemData] = []
+	var target_era_pool: Array[ItemData] = []
+	var other_artifact_pool: Array[ItemData] = []
+
+	for item: ItemData in _all_items:
+		if item.era == "modern":
+			modern_pool.append(item)
+		elif not target_era.is_empty() and item.era == target_era:
+			target_era_pool.append(item)
+		else:
+			other_artifact_pool.append(item)
+
+	modern_pool.shuffle()
+	_prioritize_uncollected(target_era_pool)
+	_prioritize_uncollected(other_artifact_pool)
+
+	var result: Array[ItemData] = []
+	if zone_id == "desk" or zone_id == "bedside":
+		# 自宅局部整理：約 70% modern 日常物 + 30% 零星跨時代小物（目標 8 件，快節奏 1~2 分鐘）
+		var target_total: int = mini(8, _all_items.size())
+		var modern_quota: int = mini(int(round(float(target_total) * 0.70)), modern_pool.size())
+		for i: int in range(modern_quota):
+			result.append(modern_pool[i])
+		var artifacts: Array[ItemData] = []
+		artifacts.append_array(target_era_pool)
+		artifacts.append_array(other_artifact_pool)
+		artifacts.shuffle()
+		for item: ItemData in artifacts:
+			if result.size() >= target_total:
+				break
+			result.append(item)
+	else:
+		# 飛出國戰利品行李箱：優先抽出指定時代戰利品 + 其餘戰利品（約 65%）+ modern（約 35%）
+		var target_total: int = mini(12, _all_items.size())
+		var artifact_quota: int = int(round(float(target_total) * 0.65))
+		var combined_artifacts: Array[ItemData] = []
+		combined_artifacts.append_array(target_era_pool)
+		combined_artifacts.append_array(other_artifact_pool)
+		for item: ItemData in combined_artifacts:
+			if result.size() >= artifact_quota:
+				break
+			result.append(item)
+		for item: ItemData in modern_pool:
+			if result.size() >= target_total:
+				break
+			result.append(item)
+
+	# 若因現有 .tres 數量不均導致未滿，安全補齊
+	if result.is_empty():
+		return _all_items.duplicate()
+	return result
+
+
+func _prioritize_uncollected(pool: Array[ItemData]) -> void:
+	pool.shuffle()
+	pool.sort_custom(func(a: ItemData, b: ItemData) -> bool:
+		var a_collected: bool = SaveManager.is_item_collected(a.id)
+		var b_collected: bool = SaveManager.is_item_collected(b.id)
+		if a_collected != b_collected:
+			return not a_collected
+		return false
+	)
 
 
 func _clear_clutter_nodes() -> void:
@@ -293,7 +366,7 @@ func _commit_item_to_bin(item_node: DraggableItem, target_bin: SortingBin) -> vo
 func _update_progress_ui() -> void:
 	var done_count: int = _sorted_ids.size()
 	var zone_cfg: Dictionary = ZONE_CONFIGS.get(_current_zone_id, ZONE_CONFIGS["travel_suitcase"]) as Dictionary
-	var zone_title: String = String(zone_cfg.get("title", "整理區"))
+	var zone_title: String = _custom_zone_title if not _custom_zone_title.is_empty() else String(zone_cfg.get("title", "整理區"))
 	_progress_label.text = "%s｜整理進度：%d / %d" % [zone_title, done_count, _total_count]
 	_progress_bar.max_value = maxf(float(_total_count), 1.0)
 	_progress_bar.value = float(done_count)
@@ -302,6 +375,7 @@ func _update_progress_ui() -> void:
 func _on_all_items_sorted() -> void:
 	_session_active = false
 	EventBus.sorting_session_completed.emit(_sorted_ids.duplicate())
+	EventBus.sorting_session_finished.emit(_current_zone_id, _current_era, _sorted_ids.duplicate())
 
 	var rare_count: int = 0
 	for item: ItemData in _all_items:

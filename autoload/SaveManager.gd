@@ -31,6 +31,7 @@ var _equipped_decor: Dictionary = {} # anchor_id -> decor_id
 var _current_era_skin: String = "retro"
 var _saved_mixer: Dictionary = {} # track_id -> { "on": bool, "volume": float }
 var _window_prefs: Dictionary = {} # always_on_top, expand_size, expand_pos, mini_pos
+var _loop_state: Dictionary = {} # ticket_progress, travel_state, travel_destination, travel_era, travel_end_unix, zone_next_ready_unix
 var _is_syncing_audio: bool = false
 
 
@@ -114,6 +115,7 @@ func _init_default_state() -> void:
 	_current_era_skin = "retro"
 	_saved_mixer.clear()
 	_window_prefs.clear()
+	_loop_state.clear()
 
 	# 預設軟裝一律解鎖並裝備
 	for decor_id: String in _decor_by_id.keys():
@@ -176,6 +178,10 @@ func load_save() -> void:
 	if window_val is Dictionary:
 		_window_prefs = (window_val as Dictionary).duplicate(true)
 
+	var loop_val: Variant = data.get("loop", {})
+	if loop_val is Dictionary:
+		_loop_state = (loop_val as Dictionary).duplicate(true)
+
 
 func save_to_disk() -> void:
 	var codex_list: Array[String] = _sorted_dict_keys(_codex)
@@ -189,6 +195,7 @@ func save_to_disk() -> void:
 		"current_era_skin": _current_era_skin,
 		"mixer": _saved_mixer.duplicate(true),
 		"window": _window_prefs.duplicate(true),
+		"loop": _loop_state.duplicate(true),
 	}
 
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -407,6 +414,15 @@ func get_window_prefs() -> Dictionary:
 
 func save_window_prefs(prefs: Dictionary) -> void:
 	_window_prefs = prefs.duplicate(true)
+	save_to_disk()
+
+
+func get_loop_state() -> Dictionary:
+	return _loop_state.duplicate(true)
+
+
+func save_loop_state(state: Dictionary) -> void:
+	_loop_state = state.duplicate(true)
 	save_to_disk()
 
 
