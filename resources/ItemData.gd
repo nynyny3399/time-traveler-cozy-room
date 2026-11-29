@@ -6,7 +6,7 @@ extends Resource
 @export var display_name: String = ""
 @export var era: String = "modern"  # modern / ancient / victorian / retro / future ...
 @export var category: String = ""
-@export var material_type: String = ""  # 影響音效與落地手感：paper / fabric / metal / ceramic / glass / plastic ...
+@export_enum("paper", "plastic", "metal", "glass", "fabric", "wood_ceramic") var material_type: String = "paper"  # 影響音效與落地手感（對齊 6 大基礎材質）
 @export_multiline var excuse_text: String = ""  # 「為什麼東西會在這裡」的藉口
 @export_file("*.png") var icon_path: String = ""
 @export var is_rare: bool = false

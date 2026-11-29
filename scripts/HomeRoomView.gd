@@ -24,7 +24,14 @@ func _ready() -> void:
 	_setup_interactive_placeholder(_decor_left, "wood_ceramic")
 	_setup_interactive_placeholder(_decor_right, "metal")
 	_setup_interactive_placeholder(_suitcase_hint, "plastic")
+	if _traveler_box != null:
+		_traveler_box.resized.connect(_update_traveler_pivot)
 	call_deferred("_start_traveler_idle_tween")
+
+
+func _update_traveler_pivot() -> void:
+	if _traveler_box != null:
+		_traveler_box.pivot_offset = Vector2(_traveler_box.size.x * 0.5, _traveler_box.size.y)
 
 
 func _on_background_gui_input(event: InputEvent) -> void:

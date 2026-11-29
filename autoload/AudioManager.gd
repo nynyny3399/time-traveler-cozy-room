@@ -282,8 +282,8 @@ func play_sfx_by_material(material_type: String) -> void:
 	var random_pitch: float = randf_range(MIN_PITCH, MAX_PITCH)
 
 	if not _material_sfx_library.has(key):
-		print("[AudioManager][SFX] 未知材質 '%s'（隨機 pitch=%.2f），已安全略過。" % [key, random_pitch])
-		return
+		push_warning("[AudioManager][SFX] 未知材質 '%s'，改以 'wood_ceramic' 作為預設 Fallback（pitch=%.2f）。" % [key, random_pitch])
+		key = "wood_ceramic"
 
 	var streams: Array[AudioStream] = _material_sfx_library[key]
 	if streams.is_empty():
