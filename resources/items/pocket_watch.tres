@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "pocket_watch"
+display_name = "懷錶"
+era = "victorian"
+category = "antique"
+material_type = "metal"
+excuse_text = "走得很準，只是準的是別年的時間。"
+icon_path = "res://assets/placeholders/items/pocket_watch.png"
+is_rare = true

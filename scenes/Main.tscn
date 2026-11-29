@@ -1,0 +1,311 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/WindowController.gd" id="2_win"]
+[ext_resource type="Script" path="res://scripts/HomeRoomView.gd" id="3_room"]
+[ext_resource type="Script" path="res://scripts/AudioMixerPanel.gd" id="4_mixer"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.18, 0.15, 0.14, 0.92)
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
+bg_color = Color(0.22, 0.29, 0.44, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.45, 0.34, 0.26, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_traveler"]
+bg_color = Color(0.89, 0.56, 0.38, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.22, 0.16, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decor_left"]
+bg_color = Color(0.55, 0.67, 0.58, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.42, 0.35, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decor_right"]
+bg_color = Color(0.75, 0.61, 0.48, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.46, 0.35, 0.26, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_suitcase"]
+bg_color = Color(0.68, 0.35, 0.33, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.18, 0.17, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mixer"]
+bg_color = Color(0.15, 0.13, 0.13, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.35, 0.3, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="WindowController" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_win")
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="PanelContainer" parent="MainLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="TopBarRow" type="HBoxContainer" parent="MainLayout/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="MainLayout/TopBar/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "時空囤物癖的療癒小窩 — Full Mode"
+text_overrun_behavior = 3
+
+[node name="AlwaysOnTopButton" type="Button" parent="MainLayout/TopBar/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "置頂: OFF"
+
+[node name="MixerToggleButton" type="Button" parent="MainLayout/TopBar/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "混音"
+
+[node name="ModeToggleButton" type="Button" parent="MainLayout/TopBar/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "迷你 420x260"
+
+[node name="CloseButton" type="Button" parent="MainLayout/TopBar/TopBarRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "X"
+
+[node name="ContentArea" type="Control" parent="MainLayout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HomeRoomView" type="Control" parent="MainLayout/ContentArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_room")
+
+[node name="WallBg" type="ColorRect" parent="MainLayout/ContentArea/HomeRoomView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.68
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.9, 0.82, 1)
+
+[node name="FloorBg" type="ColorRect" parent="MainLayout/ContentArea/HomeRoomView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.68
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.68, 0.52, 0.39, 1)
+
+[node name="Baseboard" type="ColorRect" parent="MainLayout/ContentArea/HomeRoomView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.66
+anchor_right = 1.0
+anchor_bottom = 0.69
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.49, 0.36, 0.27, 1)
+
+[node name="TimeWindowPlaceholder" type="PanelContainer" parent="MainLayout/ContentArea/HomeRoomView"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.36
+anchor_top = 0.1
+anchor_right = 0.64
+anchor_bottom = 0.44
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window")
+
+[node name="WindowLabel" type="Label" parent="MainLayout/ContentArea/HomeRoomView/TimeWindowPlaceholder"]
+layout_mode = 2
+text = "時空窗景
+(現代雨夜 佔位)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DecorAnchorLeft" type="PanelContainer" parent="MainLayout/ContentArea/HomeRoomView"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 0.42
+anchor_right = 0.26
+anchor_bottom = 0.78
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_decor_left")
+
+[node name="DecorLeftLabel" type="Label" parent="MainLayout/ContentArea/HomeRoomView/DecorAnchorLeft"]
+layout_mode = 2
+text = "固定軟裝錨點 A
+(落地燈 / 書架)"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="DecorAnchorRight" type="PanelContainer" parent="MainLayout/ContentArea/HomeRoomView"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.72
+anchor_top = 0.46
+anchor_right = 0.9
+anchor_bottom = 0.78
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_decor_right")
+
+[node name="DecorRightLabel" type="Label" parent="MainLayout/ContentArea/HomeRoomView/DecorAnchorRight"]
+layout_mode = 2
+text = "固定軟裝錨點 B
+(留聲機 / 茶几)"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="TravelerPlaceholder" type="PanelContainer" parent="MainLayout/ContentArea/HomeRoomView"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.42
+anchor_top = 0.5
+anchor_right = 0.58
+anchor_bottom = 0.84
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_traveler")
+
+[node name="TravelerLabel" type="Label" parent="MainLayout/ContentArea/HomeRoomView/TravelerPlaceholder"]
+layout_mode = 2
+text = "時空旅人
+(待機中)"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="SuitcasePlaceholder" type="PanelContainer" parent="MainLayout/ContentArea/HomeRoomView"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.81
+anchor_right = 0.24
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_suitcase")
+
+[node name="SuitcaseLabel" type="Label" parent="MainLayout/ContentArea/HomeRoomView/SuitcasePlaceholder"]
+layout_mode = 2
+text = "門口行李箱"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MixerOverlay" type="ScrollContainer" parent="MainLayout/ContentArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="AudioMixerPanel" type="PanelContainer" parent="MainLayout/ContentArea/MixerOverlay"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_mixer")
+script = ExtResource("4_mixer")

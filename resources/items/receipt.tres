@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "receipt"
+display_name = "發票"
+era = "modern"
+category = "paper_goods"
+material_type = "paper"
+excuse_text = "沒有要報帳，但就是捨不得丟。"
+icon_path = "res://assets/placeholders/items/receipt.png"
+is_rare = false

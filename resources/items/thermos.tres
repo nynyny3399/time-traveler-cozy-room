@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "thermos"
+display_name = "保溫瓶"
+era = "modern"
+category = "kitchen"
+material_type = "metal"
+excuse_text = "裡面的茶應該還是熱的吧？"
+icon_path = "res://assets/placeholders/items/thermos.png"
+is_rare = false

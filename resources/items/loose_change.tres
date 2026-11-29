@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "loose_change"
+display_name = "零錢"
+era = "modern"
+category = "money"
+material_type = "metal"
+excuse_text = "沙發縫隙的長期居民。"
+icon_path = "res://assets/placeholders/items/loose_change.png"
+is_rare = false

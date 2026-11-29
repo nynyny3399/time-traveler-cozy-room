@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tangled_earphones"
+display_name = "打結耳機"
+era = "modern"
+category = "electronics"
+material_type = "plastic"
+excuse_text = "明明放進口袋時還是好好的。"
+icon_path = "res://assets/placeholders/items/tangled_earphones.png"
+is_rare = false

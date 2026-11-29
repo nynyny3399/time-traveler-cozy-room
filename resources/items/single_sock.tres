@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "single_sock"
+display_name = "單隻襪子"
+era = "modern"
+category = "clothing"
+material_type = "fabric"
+excuse_text = "另一隻據說去了別的時空。"
+icon_path = "res://assets/placeholders/items/single_sock.png"
+is_rare = false

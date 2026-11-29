@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/ItemData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "quill_pen"
+display_name = "羽毛筆"
+era = "medieval"
+category = "stationery"
+material_type = "feather"
+excuse_text = "墨水還沒乾。"
+icon_path = "res://assets/placeholders/items/quill_pen.png"
+is_rare = false
