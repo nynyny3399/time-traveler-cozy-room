@@ -23,6 +23,29 @@
 | ambient/amb_rift_drone_cand_tsorthan_dark_ambient_drone.mp3 | Tsorthan Grove | https://opengameart.org/content/dark-ambient-drone | CC0 |
 | ambient/amb_vinyl_tick_cand_cemkalyoncu_tick_one_shot.ogg（僅單下滴答，需自行做循環） | cemkalyoncu | https://opengameart.org/content/tick-and-tock | CC0 |
 
+## 遠端補充候選（OpenGameArt CC0，自 `ccr-5819b32a-7y4n8d` 整併）
+
+| 檔案（相對本資料夾） | 作者 | 來源頁面 / 下載網址 | 授權 | 備註 |
+|---|---|---|---|---|
+| `sfx/paper/luckius_paper_1~3.mp3` | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 | 純紙張聲 |
+| `sfx/paper/owlish_stationery_10/16/24.wav` | OwlishMedia | https://opengameart.org/content/202-more-sound-effects （MoreSounds.zip） | CC0 1.0 | 文具類，需試聽確認是否為紙 |
+| `sfx/plastic/owlish_plastic_05/07/08/09/11.wav` | OwlishMedia | https://opengameart.org/content/202-more-sound-effects （MoreSounds.zip） | CC0 1.0 |  |
+| `sfx/metal/cc0100_metal_01~05.ogg` | rubberduck | https://opengameart.org/content/100-cc0-sfx （100-CC0-SFX_0.zip） | CC0 1.0 |  |
+| `sfx/glass/cc0100_glass_01~05.ogg` | rubberduck | https://opengameart.org/content/100-cc0-sfx （100-CC0-SFX_0.zip） | CC0 1.0 |  |
+| `sfx/fabric/owlish_cloth_04/05/07.wav` | OwlishMedia | https://opengameart.org/content/202-more-sound-effects （MoreSounds.zip） | CC0 1.0 |  |
+| `sfx/fabric/owlstorm_blanket_6.wav` | OwlishMedia | https://opengameart.org/content/sound-effects-pack | CC0 1.0 | 毯子摩擦 |
+| `sfx/wood_ceramic/cc0100_wooden_01~03.ogg` | rubberduck | https://opengameart.org/content/100-cc0-sfx （100-CC0-SFX_0.zip） | CC0 1.0 | 木 |
+| `sfx/wood_ceramic/cc0100_dishes_01~03.ogg` | rubberduck | https://opengameart.org/content/100-cc0-sfx （100-CC0-SFX_0.zip） | CC0 1.0 | 陶瓷／餐具 |
+| `bgm/omfgdude_lofi_hip_hop.ogg` | omfgdude | https://opengameart.org/content/lofi-hip-hop | CC0 1.0 | Lo-Fi，約 2:30 |
+| `bgm/extenz_emotional_piano_loop.wav` | extenz | https://opengameart.org/content/emotional-piano-loop | CC0 1.0 | 鋼琴，約 28 秒循環 |
+| `ambient/rain/ogrebane_rain_gutter_loop.mp3` | Ogrebane | https://opengameart.org/content/rain-gutter-loop | CC0 1.0 | 屋簷雨滴 |
+| `ambient/amb_vinyl_tick/aidan_walker_vinylstart.mp3` | Aidan_Walker | https://opengameart.org/content/vinyl | CC0 1.0 | 黑膠起針 4s |
+| `ambient/amb_night_hum/rubberduck_ambient_01/03.ogg` | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops （sfx_loops.zip） | CC0 1.0 | 循環底噪，需試聽 |
+| `ambient/amb_night_hum/owlish_loopable_ticking_clock.wav` | OwlishMedia | https://opengameart.org/content/sound-effects-pack | CC0 1.0 | 時鐘滴答 |
+| `ambient/amb_rift_drone/nocturnal_ghostly_humming.ogg` | Nocturnal_Vanguard | https://opengameart.org/content/ghostly-humming | CC0 1.0 | 幽靈低鳴 67s |
+| `ambient/amb_rift_drone/bretbernhoft_drone53.ogg` | bretbernhoft | https://opengameart.org/content/droning-sound-effects | CC0 1.0 | 原 WAV 轉 OGG(q4) |
+| `ambient/amb_rift_drone/rubberduck_weird_02.ogg` | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops （sfx_loops.zip） | CC0 1.0 | 怪異循環，需試聽 |
+
 ## 缺口與說明（沒有硬湊）
 - **`amb_vinyl_tick`（黑膠底噪）**：沒找到可直接下載的 CC0 黑膠底噪。目前只有單下滴答可疊「懷錶」部分。請手動搜尋：
   - Freesound（篩 CC0）：https://freesound.org/search/?q=vinyl+crackle&f=license%3A%22Creative+Commons+0%22
