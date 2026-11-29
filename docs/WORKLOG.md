@@ -78,4 +78,4 @@
 
 * 已建立 `DecorData.gd`／`SetData.gd`，產出 9 個軟裝 `.tres`（6 預設＋3 解鎖款，佔位圖在 `assets/placeholders/decor/`，尺寸為 2x 作畫尺寸）與 3 個套組 `.tres`。環境音軌僅以 id 字串引用，音檔尚未製作。
 
-* 新增 `docs/ART_GUIDELINES.md`（美術通則＋6 組草圖參考 prompt）、`docs/HANDOFF_ANTIGRAVITY.md`（M4 清單＋掛機效能任務＋Mini 座標系提醒）；ROOM_ASSET_SPEC 改為 2x 作畫／1x 出貨並新增掛機效能規則。
+* 新增 `docs/HANDOFF_ANTIGRAVITY.md`（M4 清單＋掛機效能任務＋Mini 座標系提醒）；ROOM_ASSET_SPEC 改為 2x 作畫／1x 出貨並新增掛機效能規則。
