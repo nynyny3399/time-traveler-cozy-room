@@ -9,6 +9,6 @@ display_name = "羅馬陶罐"
 era = "ancient"
 category = "antique"
 material_type = "wood_ceramic"
-excuse_text = "順手從龐貝城帶回來的。"
+excuse_text = "它自己跳進行李箱的。"
 icon_path = "res://assets/placeholders/items/roman_amphora.png"
 is_rare = true

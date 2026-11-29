@@ -9,6 +9,6 @@ display_name = "單隻襪子"
 era = "modern"
 category = "clothing"
 material_type = "fabric"
-excuse_text = "另一隻據說去了別的時空。"
+excuse_text = "另一隻只是去時空旅行了。"
 icon_path = "res://assets/placeholders/items/single_sock.png"
 is_rare = false

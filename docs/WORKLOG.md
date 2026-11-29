@@ -67,3 +67,11 @@
   1. 初始化 Godot 4 專案與 Git 儲存庫。
   2. 將 `docs/GDD.md`、`docs/WORKLOG.md` 與 `CLAUDE.md` 放入專案。
   3. 貼上階段 1 指令給 Antigravity，跑出第一個可運行的桌面掛機雙視窗骨架。
+
+---
+
+## Phase 6：M4 前置企劃與資料準備（Claude Code）
+* 新增 `docs/ROOM_ASSET_SPEC.md`：自宅 1 骨架 × 3 時代（ancient / retro / future）圖層清單、2560x1440 作畫規格、命名規則、6 個軟裝錨點座標表。
+* 新增 `docs/ITEM_CATALOG.md`：75 件物品草稿（30 現代＋3×15 戰利品），標註 6 大材質與 ≤20 字藉口；現有 12 件 `.tres` 藉口已潤飾，`pocket_watch`／`quill_pen` 的 era 統一為 `retro`／`ancient`。
+* 新增 `docs/SET_UNLOCKS.md`：3 組 MVP 套組（懷舊時光／深夜加班／時空旅人，全部只用現有 12 件）→ 軟裝＋環境音軌對照、`DecorData`／`SetData` 草案、save.json 欄位建議。
+* 待確認：三時代命名、2x 作畫尺寸、透視座標；確認後可產出 `resources/decor/` 與 `resources/sets/` 佔位 `.tres`。

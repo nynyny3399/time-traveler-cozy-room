@@ -9,6 +9,6 @@ display_name = "打結耳機"
 era = "modern"
 category = "electronics"
 material_type = "plastic"
-excuse_text = "明明放進口袋時還是好好的。"
+excuse_text = "它自己打結的，我是無辜的。"
 icon_path = "res://assets/placeholders/items/tangled_earphones.png"
 is_rare = false

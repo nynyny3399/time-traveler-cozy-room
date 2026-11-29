@@ -9,6 +9,6 @@ display_name = "保溫瓶"
 era = "modern"
 category = "kitchen"
 material_type = "metal"
-excuse_text = "裡面的茶應該還是熱的吧？"
+excuse_text = "三天前的茶，依然很有誠意。"
 icon_path = "res://assets/placeholders/items/thermos.png"
 is_rare = false

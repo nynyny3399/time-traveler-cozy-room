@@ -9,6 +9,6 @@ display_name = "零錢"
 era = "modern"
 category = "money"
 material_type = "metal"
-excuse_text = "沙發縫隙的長期居民。"
+excuse_text = "這是我的緊急旅費基金。"
 icon_path = "res://assets/placeholders/items/loose_change.png"
 is_rare = false

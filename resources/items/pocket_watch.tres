@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = "pocket_watch"
 display_name = "懷錶"
-era = "victorian"
+era = "retro"
 category = "antique"
 material_type = "metal"
-excuse_text = "走得很準，只是準的是別年的時間。"
+excuse_text = "走得很準，只是準的是別年。"
 icon_path = "res://assets/placeholders/items/pocket_watch.png"
 is_rare = true

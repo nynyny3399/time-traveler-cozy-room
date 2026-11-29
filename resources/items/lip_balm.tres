@@ -9,6 +9,6 @@ display_name = "護唇膏"
 era = "modern"
 category = "personal_care"
 material_type = "plastic"
-excuse_text = "每個包包裡都有三條。"
+excuse_text = "第三條了，但這條味道不一樣。"
 icon_path = "res://assets/placeholders/items/lip_balm.png"
 is_rare = false

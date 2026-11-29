@@ -9,6 +9,6 @@ display_name = "風鈴"
 era = "retro"
 category = "decor"
 material_type = "glass"
-excuse_text = "沒有風也會叮噹響。"
+excuse_text = "它在叮噹，是在催我整理。"
 icon_path = "res://assets/placeholders/items/wind_chime.png"
 is_rare = false

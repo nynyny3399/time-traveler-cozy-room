@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = "quill_pen"
 display_name = "羽毛筆"
-era = "medieval"
+era = "ancient"
 category = "stationery"
 material_type = "paper"
-excuse_text = "墨水還沒乾。"
+excuse_text = "寫購物清單超有氣勢。"
 icon_path = "res://assets/placeholders/items/quill_pen.png"
 is_rare = false

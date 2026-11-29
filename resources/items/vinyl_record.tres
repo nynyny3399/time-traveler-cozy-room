@@ -9,6 +9,6 @@ display_name = "黑膠唱片"
 era = "retro"
 category = "music"
 material_type = "plastic"
-excuse_text = "B 面還沒聽過。"
+excuse_text = "沒有唱盤，但封面太美了。"
 icon_path = "res://assets/placeholders/items/vinyl_record.png"
 is_rare = false
