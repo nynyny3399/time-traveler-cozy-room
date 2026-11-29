@@ -8,6 +8,7 @@ extends PanelContainer
 ## - 材質 ASMR 音效測試按鈕（驗證 0.92 ~ 1.08 隨機 pitch 與靜音防護）
 
 var _root_vbox: VBoxContainer = null
+var _ambient_list_vbox: VBoxContainer = null
 var _bgm_toggle: CheckButton = null
 var _bgm_slider: HSlider = null
 var _bgm_value_label: Label = null
@@ -15,6 +16,8 @@ var _bgm_value_label: Label = null
 
 func _ready() -> void:
 	_build_panel_ui()
+	EventBus.audio_track_unlocked.connect(_on_tracks_changed)
+	EventBus.save_reset.connect(_on_save_reset)
 
 
 func _build_panel_ui() -> void:
@@ -79,6 +82,18 @@ func _add_ambient_controls() -> void:
 	section_label.modulate = Color(0.82, 0.92, 0.95)
 	_root_vbox.add_child(section_label)
 
+	_ambient_list_vbox = VBoxContainer.new()
+	_ambient_list_vbox.add_theme_constant_override("separation", 6)
+	_root_vbox.add_child(_ambient_list_vbox)
+	_rebuild_ambient_list()
+
+
+func _rebuild_ambient_list() -> void:
+	if _ambient_list_vbox == null:
+		return
+	for child: Node in _ambient_list_vbox.get_children():
+		child.queue_free()
+
 	var tracks: Array[Dictionary] = AudioManager.get_ambient_tracks_info()
 	for info: Dictionary in tracks:
 		var track_id: String = String(info["track_id"])
@@ -88,7 +103,7 @@ func _add_ambient_controls() -> void:
 
 		var row: HBoxContainer = HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		_root_vbox.add_child(row)
+		_ambient_list_vbox.add_child(row)
 
 		var toggle: CheckButton = CheckButton.new()
 		toggle.text = display_name
@@ -110,7 +125,29 @@ func _add_ambient_controls() -> void:
 		slider.value = volume
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.value_changed.connect(_on_ambient_volume_changed.bind(track_id, pct_label))
-		_root_vbox.add_child(slider)
+		_ambient_list_vbox.add_child(slider)
+
+	if tracks.size() < 4:
+		var hint: Label = Label.new()
+		hint.text = "※ 集齊圖鑑套組可解鎖更多專屬環境音軌！"
+		hint.add_theme_font_size_override("font_size", 11)
+		hint.modulate = Color(0.85, 0.80, 0.68, 0.8)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_ambient_list_vbox.add_child(hint)
+
+
+func _on_tracks_changed(_track_id: String) -> void:
+	_rebuild_ambient_list()
+
+
+func _on_save_reset() -> void:
+	if _bgm_toggle != null:
+		_bgm_toggle.set_pressed_no_signal(AudioManager.is_bgm_enabled())
+	if _bgm_slider != null:
+		_bgm_slider.set_value_no_signal(AudioManager.get_bgm_volume())
+	if _bgm_value_label != null:
+		_bgm_value_label.text = "%d%%" % int(round(AudioManager.get_bgm_volume() * 100.0))
+	_rebuild_ambient_list()
 
 
 func _add_sfx_test_controls() -> void:

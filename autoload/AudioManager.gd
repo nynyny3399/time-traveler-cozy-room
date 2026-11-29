@@ -14,6 +14,24 @@ const SFX_POOL_SIZE: int = 6
 
 const DEFAULT_BGM_PATH: String = "res://audio/bgm/lofi_main.ogg"
 
+const UNLOCKABLE_AMBIENT_CATALOG: Dictionary = {
+	"amb_vinyl_tick": {
+		"name": "黑膠底噪＋懷錶滴答",
+		"path": "res://audio/ambient/amb_vinyl_tick.ogg",
+		"volume": 0.45,
+	},
+	"amb_night_hum": {
+		"name": "深夜家電嗡嗡聲",
+		"path": "res://audio/ambient/amb_night_hum.ogg",
+		"volume": 0.40,
+	},
+	"amb_rift_drone": {
+		"name": "時空裂縫低鳴",
+		"path": "res://audio/ambient/amb_rift_drone.ogg",
+		"volume": 0.42,
+	},
+}
+
 var _bgm_track: AudioTrackData = null
 var _bgm_player: AudioStreamPlayer = null
 var _bgm_enabled: bool = true
@@ -58,23 +76,9 @@ func _setup_default_ambient_tracks() -> void:
 	var defaults: Array[Dictionary] = [
 		{
 			"id": "rain",
-			"name": "窗外雨聲",
+			"name": "窗外雨聲 (預設)",
 			"path": "res://audio/ambient/rain.ogg",
 			"volume": 0.55,
-			"enabled": false,
-		},
-		{
-			"id": "pocket_watch",
-			"name": "懷錶滴答",
-			"path": "res://audio/ambient/pocket_watch.ogg",
-			"volume": 0.45,
-			"enabled": false,
-		},
-		{
-			"id": "vinyl_crackle",
-			"name": "黑膠底噪",
-			"path": "res://audio/ambient/vinyl_crackle.ogg",
-			"volume": 0.40,
 			"enabled": false,
 		},
 	]
@@ -260,6 +264,66 @@ func set_ambient_volume(track_id: String, volume_linear: float) -> void:
 	_ambient_volumes[track_id] = clamped
 	_apply_ambient_state(track_id)
 	EventBus.ambient_track_state_changed.emit(track_id, bool(_ambient_enabled[track_id]), clamped)
+
+
+func has_ambient_track(track_id: String) -> bool:
+	return _ambient_tracks.has(track_id)
+
+
+func get_ambient_display_name(track_id: String) -> String:
+	if _ambient_tracks.has(track_id):
+		return (_ambient_tracks[track_id] as AudioTrackData).display_name
+	if UNLOCKABLE_AMBIENT_CATALOG.has(track_id):
+		return String((UNLOCKABLE_AMBIENT_CATALOG[track_id] as Dictionary).get("name", track_id))
+	return track_id
+
+
+## 動態解鎖並註冊一條套組專屬環境音軌
+func unlock_ambient_track(track_id: String, emit_signal: bool = true) -> void:
+	if track_id.is_empty():
+		return
+	var already_has: bool = _ambient_tracks.has(track_id)
+	if not already_has:
+		var track: AudioTrackData = AudioTrackData.new()
+		track.track_id = track_id
+		track.category = "ambient"
+		track.unlocked_by_default = false
+		if UNLOCKABLE_AMBIENT_CATALOG.has(track_id):
+			var info: Dictionary = UNLOCKABLE_AMBIENT_CATALOG[track_id] as Dictionary
+			track.display_name = String(info.get("name", track_id))
+			track.default_volume = float(info.get("volume", 0.45))
+			track.stream = _try_load_audio_stream(String(info.get("path", "")))
+		else:
+			track.display_name = track_id
+			track.default_volume = 0.45
+			track.stream = _try_load_audio_stream("res://audio/ambient/%s.ogg" % track_id)
+		register_ambient_track(track, false)
+	if emit_signal:
+		EventBus.audio_track_unlocked.emit(track_id)
+
+
+## 依存檔或重置狀態同步已解鎖的環境音軌（永遠保留預設基礎音軌）
+func reset_unlocked_ambient_tracks(unlocked_ids: Array[String]) -> void:
+	var to_remove: Array[String] = []
+	for track_id: String in _ambient_order:
+		var track: AudioTrackData = _ambient_tracks[track_id] as AudioTrackData
+		if not track.unlocked_by_default and not unlocked_ids.has(track_id):
+			to_remove.append(track_id)
+
+	for track_id: String in to_remove:
+		if _ambient_players.has(track_id):
+			var p: AudioStreamPlayer = _ambient_players[track_id] as AudioStreamPlayer
+			if p != null:
+				p.stop()
+				p.queue_free()
+			_ambient_players.erase(track_id)
+		_ambient_tracks.erase(track_id)
+		_ambient_enabled.erase(track_id)
+		_ambient_volumes.erase(track_id)
+		_ambient_order.erase(track_id)
+
+	for track_id: String in unlocked_ids:
+		unlock_ambient_track(track_id, false)
 
 
 func get_ambient_tracks_info() -> Array[Dictionary]:

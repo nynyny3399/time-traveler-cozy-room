@@ -1,35 +1,319 @@
 class_name HomeRoomView
 extends Control
 
-## 自宅房間佔位場景 (HomeRoomView)
+## 自宅房間場景 (HomeRoomView)
 ## 呈現：
-## - 暖色系房間牆壁、木質地板與窗景佔位色塊
-## - 時空旅人小人待機佔位圖（含柔和呼吸 Tween 動效）
-## - 兩個固定軟裝錨點（DecorAnchorLeft / DecorAnchorRight）
-## - 門口待整理行李箱佔位提示
+## - 3 時代換皮色調預覽（ancient / retro / future，後續直接替換 2560x1440 三面牆分層圖）
+## - 6 個固定軟裝錨點（對應 ROOM_ASSET_SPEC.md §5），支援已解鎖款式即時切換
+## - 時空旅人小人待機佔位（含柔和呼吸 Tween 動效）
+## - 門口待整理行李箱入口
 
 signal background_drag_input(event: InputEvent)
 signal suitcase_clicked()
 
+# 6 錨點相對比例（對應 1280x720 座標系，保留 Mini Mode 中央安全區）
+const ANCHOR_LAYOUTS: Array[Dictionary] = [
+	{
+		"id": "floor_center_rug",
+		"label": "中央地毯",
+		"rect": Rect2(0.32, 0.78, 0.36, 0.17),
+		"behind_traveler": true,
+	},
+	{
+		"id": "wall_left_frame",
+		"label": "左牆掛畫",
+		"rect": Rect2(0.08, 0.24, 0.15, 0.30),
+		"behind_traveler": false,
+	},
+	{
+		"id": "window_sill",
+		"label": "窗台擺件",
+		"rect": Rect2(0.41, 0.39, 0.18, 0.12),
+		"behind_traveler": false,
+	},
+	{
+		"id": "back_cabinet_top",
+		"label": "後牆矮櫃",
+		"rect": Rect2(0.62, 0.48, 0.16, 0.22),
+		"behind_traveler": false,
+	},
+	{
+		"id": "wall_right_shelf",
+		"label": "右牆層架",
+		"rect": Rect2(0.80, 0.24, 0.15, 0.30),
+		"behind_traveler": false,
+	},
+	{
+		"id": "floor_left_corner",
+		"label": "地板左角",
+		"rect": Rect2(0.09, 0.56, 0.15, 0.26),
+		"behind_traveler": false,
+	},
+]
+
+const ERA_PALETTES: Dictionary = {
+	"ancient": {
+		"label": "古風窗景 (江戶 / 羅馬 佔位)",
+		"wall": Color(0.92, 0.87, 0.76, 1.0),
+		"floor": Color(0.56, 0.42, 0.30, 1.0),
+		"baseboard": Color(0.36, 0.25, 0.18, 1.0),
+		"window": Color(0.28, 0.38, 0.34, 1.0),
+	},
+	"retro": {
+		"label": "復古窗景 (歐洲雨夜 佔位)",
+		"wall": Color(0.95, 0.90, 0.82, 1.0),
+		"floor": Color(0.68, 0.52, 0.39, 1.0),
+		"baseboard": Color(0.49, 0.36, 0.27, 1.0),
+		"window": Color(0.22, 0.29, 0.44, 1.0),
+	},
+	"future": {
+		"label": "未來窗景 (霓虹雨夜 佔位)",
+		"wall": Color(0.24, 0.25, 0.35, 1.0),
+		"floor": Color(0.18, 0.20, 0.28, 1.0),
+		"baseboard": Color(0.32, 0.52, 0.68, 1.0),
+		"window": Color(0.16, 0.14, 0.34, 1.0),
+	},
+}
+
+@onready var _wall_bg: ColorRect = $WallBg
+@onready var _floor_bg: ColorRect = $FloorBg
+@onready var _baseboard: ColorRect = $Baseboard
+@onready var _time_window: PanelContainer = $TimeWindowPlaceholder
+@onready var _window_label: Label = $TimeWindowPlaceholder/WindowLabel
+@onready var _legacy_left: PanelContainer = %DecorAnchorLeft
+@onready var _legacy_right: PanelContainer = %DecorAnchorRight
 @onready var _traveler_box: PanelContainer = %TravelerPlaceholder
-@onready var _decor_left: PanelContainer = %DecorAnchorLeft
-@onready var _decor_right: PanelContainer = %DecorAnchorRight
 @onready var _suitcase_hint: PanelContainer = %SuitcasePlaceholder
 
+var _anchor_nodes: Dictionary = {} # anchor_id -> PanelContainer
+var _era_bar: PanelContainer = null
+var _era_buttons: Dictionary = {} # era -> Button
+var _is_mini_mode: bool = false
 var _idle_tween: Tween = null
 
 
 func _ready() -> void:
 	gui_input.connect(_on_background_gui_input)
+
+	# 隱藏舊版 M1 雙錨點佔位，改由 ROOM_ASSET_SPEC §5 的 6 個固定錨點接管
+	if _legacy_left != null:
+		_legacy_left.visible = false
+	if _legacy_right != null:
+		_legacy_right.visible = false
+
 	_setup_interactive_placeholder(_traveler_box, "fabric")
-	_setup_interactive_placeholder(_decor_left, "wood_ceramic")
-	_setup_interactive_placeholder(_decor_right, "metal")
 	_setup_interactive_placeholder(_suitcase_hint, "plastic")
 	if _suitcase_hint != null:
 		_suitcase_hint.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if _traveler_box != null:
 		_traveler_box.resized.connect(_update_traveler_pivot)
+
+	_build_six_decor_anchors()
+	_build_era_toolbar()
+
+	EventBus.decor_unlocked.connect(_on_decor_state_changed)
+	EventBus.decor_equipped.connect(_on_decor_equipped)
+	EventBus.era_skin_changed.connect(_apply_era_skin)
+	EventBus.save_reset.connect(_refresh_all)
+	EventBus.window_mode_changed.connect(_on_window_mode_changed)
+
+	_refresh_all()
 	call_deferred("_start_traveler_idle_tween")
+
+
+func _build_six_decor_anchors() -> void:
+	var traveler_index: int = _traveler_box.get_index() if _traveler_box != null else get_child_count()
+
+	for cfg: Dictionary in ANCHOR_LAYOUTS:
+		var anchor_id: String = String(cfg["id"])
+		var rect: Rect2 = cfg["rect"] as Rect2
+		var behind_traveler: bool = bool(cfg["behind_traveler"])
+
+		var panel: PanelContainer = PanelContainer.new()
+		panel.name = "Anchor_%s" % anchor_id
+		panel.anchor_left = rect.position.x
+		panel.anchor_top = rect.position.y
+		panel.anchor_right = rect.position.x + rect.size.x
+		panel.anchor_bottom = rect.position.y + rect.size.y
+		panel.offset_left = 0.0
+		panel.offset_top = 0.0
+		panel.offset_right = 0.0
+		panel.offset_bottom = 0.0
+		panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		panel.gui_input.connect(_on_anchor_gui_input.bind(anchor_id, panel))
+
+		add_child(panel)
+		if behind_traveler:
+			move_child(panel, traveler_index)
+			traveler_index += 1
+		else:
+			# 確保行李箱維持在最前景
+			if _suitcase_hint != null:
+				move_child(panel, _suitcase_hint.get_index())
+
+		_anchor_nodes[anchor_id] = panel
+
+
+func _build_era_toolbar() -> void:
+	_era_bar = PanelContainer.new()
+	_era_bar.name = "EraToolbar"
+	_era_bar.anchor_left = 0.0
+	_era_bar.anchor_top = 0.0
+	_era_bar.anchor_right = 0.0
+	_era_bar.anchor_bottom = 0.0
+	_era_bar.offset_left = 14.0
+	_era_bar.offset_top = 12.0
+	_era_bar.offset_right = 340.0
+	_era_bar.offset_bottom = 52.0
+
+	var bar_style: StyleBoxFlat = StyleBoxFlat.new()
+	bar_style.bg_color = Color(0.15, 0.13, 0.12, 0.84)
+	bar_style.corner_radius_top_left = 8
+	bar_style.corner_radius_top_right = 8
+	bar_style.corner_radius_bottom_right = 8
+	bar_style.corner_radius_bottom_left = 8
+	bar_style.content_margin_left = 10.0
+	bar_style.content_margin_right = 10.0
+	bar_style.content_margin_top = 4.0
+	bar_style.content_margin_bottom = 4.0
+	_era_bar.add_theme_stylebox_override("panel", bar_style)
+	add_child(_era_bar)
+
+	var hbox: HBoxContainer = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 6)
+	_era_bar.add_child(hbox)
+
+	var lbl: Label = Label.new()
+	lbl.text = "時代皮:"
+	lbl.add_theme_font_size_override("font_size", 13)
+	hbox.add_child(lbl)
+
+	var eras: Array[Dictionary] = [
+		{"id": "ancient", "label": "古風"},
+		{"id": "retro", "label": "復古"},
+		{"id": "future", "label": "未來"},
+	]
+	for e: Dictionary in eras:
+		var era_id: String = String(e["id"])
+		var btn: Button = Button.new()
+		btn.text = String(e["label"])
+		btn.toggle_mode = true
+		btn.pressed.connect(func() -> void: SaveManager.set_era_skin(era_id))
+		hbox.add_child(btn)
+		_era_buttons[era_id] = btn
+
+
+func _refresh_all() -> void:
+	_apply_era_skin(SaveManager.get_current_era_skin())
+	for anchor_id: String in _anchor_nodes.keys():
+		_refresh_anchor_visual(anchor_id)
+
+
+func _apply_era_skin(era: String) -> void:
+	var palette: Dictionary = ERA_PALETTES.get(era, ERA_PALETTES["retro"]) as Dictionary
+	if _wall_bg != null:
+		_wall_bg.color = palette["wall"] as Color
+	if _floor_bg != null:
+		_floor_bg.color = palette["floor"] as Color
+	if _baseboard != null:
+		_baseboard.color = palette["baseboard"] as Color
+	if _window_label != null:
+		_window_label.text = "時空窗景\n(%s)" % String(palette["label"])
+	if _time_window != null:
+		var win_style: StyleBoxFlat = _time_window.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		if win_style != null:
+			win_style.bg_color = palette["window"] as Color
+			_time_window.add_theme_stylebox_override("panel", win_style)
+
+	for era_id: String in _era_buttons.keys():
+		var btn: Button = _era_buttons[era_id] as Button
+		btn.set_pressed_no_signal(era_id == era)
+
+
+func _refresh_anchor_visual(anchor_id: String) -> void:
+	if not _anchor_nodes.has(anchor_id):
+		return
+	var panel: PanelContainer = _anchor_nodes[anchor_id] as PanelContainer
+	for child: Node in panel.get_children():
+		child.queue_free()
+
+	var decor: DecorData = SaveManager.get_equipped_decor(anchor_id)
+	var unlocked_list: Array[DecorData] = SaveManager.get_unlocked_decor_for_anchor(anchor_id)
+	var can_switch: bool = unlocked_list.size() > 1
+
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.20, 0.17, 0.15, 0.28)
+	style.border_width_left = 2 if can_switch else 1
+	style.border_width_top = 2 if can_switch else 1
+	style.border_width_right = 2 if can_switch else 1
+	style.border_width_bottom = 2 if can_switch else 1
+	style.border_color = Color(0.98, 0.85, 0.45, 0.95) if can_switch else Color(0.85, 0.80, 0.72, 0.45)
+	style.corner_radius_top_left = 10
+	style.corner_radius_top_right = 10
+	style.corner_radius_bottom_right = 10
+	style.corner_radius_bottom_left = 10
+	panel.add_theme_stylebox_override("panel", style)
+
+	var tex: Texture2D = decor.load_icon() if decor != null else null
+	if tex != null:
+		var tr: TextureRect = TextureRect.new()
+		tr.texture = tex
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(tr)
+	else:
+		var fallback: Label = Label.new()
+		fallback.text = decor.display_name if decor != null else anchor_id
+		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		fallback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(fallback)
+
+	if can_switch and not _is_mini_mode:
+		var badge: Label = Label.new()
+		badge.text = "↻ 點擊換款 (%d)" % unlocked_list.size()
+		badge.add_theme_font_size_override("font_size", 11)
+		badge.modulate = Color(1.0, 0.92, 0.55, 0.95)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(badge)
+
+	var tip_name: String = decor.display_name if decor != null else anchor_id
+	panel.tooltip_text = "%s（點擊切換款式）" % tip_name if can_switch else tip_name
+
+
+func _on_anchor_gui_input(event: InputEvent, anchor_id: String, panel: PanelContainer) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			var decor: DecorData = SaveManager.get_equipped_decor(anchor_id)
+			if not _is_mini_mode and SaveManager.get_unlocked_decor_for_anchor(anchor_id).size() > 1:
+				decor = SaveManager.cycle_decor_for_anchor(anchor_id)
+			var mat: String = decor.material_type if decor != null else "wood_ceramic"
+			AudioManager.play_sfx_by_material(mat)
+			_play_bounce_tween(panel)
+			accept_event()
+
+
+func _on_decor_state_changed(_decor_id: String) -> void:
+	for anchor_id: String in _anchor_nodes.keys():
+		_refresh_anchor_visual(anchor_id)
+
+
+func _on_decor_equipped(anchor_id: String, _decor_id: String) -> void:
+	_refresh_anchor_visual(anchor_id)
+
+
+func _on_window_mode_changed(is_mini: bool) -> void:
+	_is_mini_mode = is_mini
+	if _era_bar != null:
+		_era_bar.visible = not is_mini
+	for anchor_id: String in _anchor_nodes.keys():
+		_refresh_anchor_visual(anchor_id)
 
 
 func _update_traveler_pivot() -> void:
