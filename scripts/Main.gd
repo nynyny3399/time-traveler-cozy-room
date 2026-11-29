@@ -30,7 +30,7 @@ func _ready() -> void:
 
 	_top_bar.gui_input.connect(_window_controller.handle_drag_gui_input)
 	_home_room_view.background_drag_input.connect(_on_room_background_drag)
-	_home_room_view.suitcase_clicked.connect(_open_sorting_mode)
+	_home_room_view.sorting_zone_clicked.connect(_open_sorting_zone)
 	_sorting_scene.return_home_requested.connect(_close_sorting_mode)
 
 	_sort_button.pressed.connect(_on_sort_button_pressed)
@@ -112,6 +112,10 @@ func _on_sort_button_pressed() -> void:
 
 
 func _open_sorting_mode() -> void:
+	_open_sorting_zone("travel_suitcase")
+
+
+func _open_sorting_zone(zone_id: String) -> void:
 	if _window_controller.is_mini_mode():
 		_window_controller.set_mini_mode(false)
 	_close_compendium()
@@ -121,7 +125,7 @@ func _open_sorting_mode() -> void:
 	_sort_button.text = "回自宅"
 	_mixer_toggle_button.set_pressed_no_signal(false)
 	_mixer_overlay.visible = false
-	_sorting_scene.ensure_session_started()
+	_sorting_scene.open_zone(zone_id)
 
 
 func _close_sorting_mode() -> void:

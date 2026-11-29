@@ -14,6 +14,8 @@ config/name="時空買手"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+run/low_processor_mode=true
+run/low_processor_mode_sleep_usec=6900
 
 [autoload]
 

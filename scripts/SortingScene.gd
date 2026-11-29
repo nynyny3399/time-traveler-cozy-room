@@ -12,6 +12,21 @@ signal return_home_requested()
 
 const ITEMS_DIR: String = "res://resources/items"
 
+const ZONE_CONFIGS: Dictionary = {
+	"desk": {
+		"title": "自宅・書桌一區",
+		"intro": "Zoom-in 書桌特寫！拖曳散落物品進箱子，或單擊物品自動歸位。",
+	},
+	"bedside": {
+		"title": "自宅・床邊一區",
+		"intro": "Zoom-in 床邊特寫！把床頭堆滿的小物與戰利品收整齊吧。",
+	},
+	"travel_suitcase": {
+		"title": "飛出國・戰利品行李箱",
+		"intro": "旅人的行李箱爆滿了！拖曳進對應箱子，或單擊物品自動歸位。",
+	},
+}
+
 @onready var _progress_label: Label = %ProgressLabel
 @onready var _progress_bar: ProgressBar = %ProgressBar
 @onready var _respawn_button: Button = %RespawnButton
@@ -31,6 +46,8 @@ var _bins: Array[SortingBin] = []
 var _sorted_ids: Array[String] = []
 var _total_count: int = 0
 var _session_active: bool = false
+var _current_zone_id: String = "travel_suitcase"
+var _zoom_tween: Tween = null
 
 
 func _ready() -> void:
@@ -85,9 +102,33 @@ func _load_all_item_resources() -> void:
 	dir.list_dir_end()
 
 
-func ensure_session_started() -> void:
-	if not _session_active or _sorted_ids.size() >= _total_count:
+func open_zone(zone_id: String) -> void:
+	var normalized_id: String = zone_id if ZONE_CONFIGS.has(zone_id) else "travel_suitcase"
+	var switched_zone: bool = normalized_id != _current_zone_id
+	_current_zone_id = normalized_id
+	if switched_zone or not _session_active or _sorted_ids.size() >= _total_count:
 		start_new_session()
+	else:
+		_update_progress_ui()
+	_play_zoom_in_transition()
+
+
+func ensure_session_started() -> void:
+	open_zone(_current_zone_id)
+
+
+func _play_zoom_in_transition() -> void:
+	pivot_offset = size * 0.5
+	scale = Vector2(0.92, 0.92)
+	modulate.a = 0.0
+	if _zoom_tween != null and _zoom_tween.is_valid():
+		_zoom_tween.kill()
+	_zoom_tween = create_tween()
+	_zoom_tween.set_parallel(true)
+	_zoom_tween.set_ease(Tween.EASE_OUT)
+	_zoom_tween.set_trans(Tween.TRANS_CUBIC)
+	_zoom_tween.tween_property(self, "scale", Vector2.ONE, 0.22)
+	_zoom_tween.tween_property(self, "modulate:a", 1.0, 0.18)
 
 
 func start_new_session() -> void:
@@ -150,7 +191,8 @@ func start_new_session() -> void:
 		pop_tween.set_trans(Tween.TRANS_BACK)
 		pop_tween.tween_property(node, "scale", Vector2.ONE, 0.18 + float(i) * 0.015)
 
-	_toast_label.text = "旅人的行李箱爆滿了！拖曳進對應箱子，或單擊物品自動歸位。"
+	var zone_cfg: Dictionary = ZONE_CONFIGS.get(_current_zone_id, ZONE_CONFIGS["travel_suitcase"]) as Dictionary
+	_toast_label.text = String(zone_cfg.get("intro", "拖曳物品進對應箱子，或單擊物品自動歸位。"))
 
 
 func _clear_clutter_nodes() -> void:
@@ -250,7 +292,9 @@ func _commit_item_to_bin(item_node: DraggableItem, target_bin: SortingBin) -> vo
 
 func _update_progress_ui() -> void:
 	var done_count: int = _sorted_ids.size()
-	_progress_label.text = "整理進度：%d / %d" % [done_count, _total_count]
+	var zone_cfg: Dictionary = ZONE_CONFIGS.get(_current_zone_id, ZONE_CONFIGS["travel_suitcase"]) as Dictionary
+	var zone_title: String = String(zone_cfg.get("title", "整理區"))
+	_progress_label.text = "%s｜整理進度：%d / %d" % [zone_title, done_count, _total_count]
 	_progress_bar.max_value = maxf(float(_total_count), 1.0)
 	_progress_bar.value = float(done_count)
 

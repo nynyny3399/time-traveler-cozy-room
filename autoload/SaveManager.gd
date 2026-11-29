@@ -30,6 +30,7 @@ var _unlocked_ambient: Dictionary = {} # track_id -> true
 var _equipped_decor: Dictionary = {} # anchor_id -> decor_id
 var _current_era_skin: String = "retro"
 var _saved_mixer: Dictionary = {} # track_id -> { "on": bool, "volume": float }
+var _window_prefs: Dictionary = {} # always_on_top, expand_size, expand_pos, mini_pos
 var _is_syncing_audio: bool = false
 
 
@@ -112,6 +113,7 @@ func _init_default_state() -> void:
 	_equipped_decor.clear()
 	_current_era_skin = "retro"
 	_saved_mixer.clear()
+	_window_prefs.clear()
 
 	# 預設軟裝一律解鎖並裝備
 	for decor_id: String in _decor_by_id.keys():
@@ -170,6 +172,10 @@ func load_save() -> void:
 	if mixer_val is Dictionary:
 		_saved_mixer = (mixer_val as Dictionary).duplicate(true)
 
+	var window_val: Variant = data.get("window", {})
+	if window_val is Dictionary:
+		_window_prefs = (window_val as Dictionary).duplicate(true)
+
 
 func save_to_disk() -> void:
 	var codex_list: Array[String] = _sorted_dict_keys(_codex)
@@ -182,6 +188,7 @@ func save_to_disk() -> void:
 		"equipped_decor": _equipped_decor.duplicate(),
 		"current_era_skin": _current_era_skin,
 		"mixer": _saved_mixer.duplicate(true),
+		"window": _window_prefs.duplicate(true),
 	}
 
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -392,6 +399,15 @@ func set_era_skin(era: String) -> void:
 
 func is_ambient_unlocked(track_id: String) -> bool:
 	return _unlocked_ambient.has(track_id)
+
+
+func get_window_prefs() -> Dictionary:
+	return _window_prefs.duplicate(true)
+
+
+func save_window_prefs(prefs: Dictionary) -> void:
+	_window_prefs = prefs.duplicate(true)
+	save_to_disk()
 
 
 func _sorted_dict_keys(dict: Dictionary) -> Array[String]:
