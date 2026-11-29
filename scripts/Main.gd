@@ -219,11 +219,11 @@ func _on_window_mode_changed(is_mini_mode: bool) -> void:
 		_mixer_overlay.visible = false
 		_mixer_overlay.offset_left = -280.0
 	else:
-		_title_label.text = "時空囤物癖的療癒小窩 — Full Mode"
+		_title_label.text = "時空囤物癖的療癒小窩 — Expand Mode"
 		_sort_button.text = "回自宅" if _is_in_sorting_mode else "整理行李箱"
 		_compendium_button.visible = true
 		_refresh_compendium_button()
-		_mode_toggle_button.text = "迷你 420x260"
+		_mode_toggle_button.text = "迷你小窗"
 		if not _is_in_sorting_mode:
 			_mixer_toggle_button.set_pressed_no_signal(true)
 			_mixer_overlay.visible = true

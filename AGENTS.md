@@ -16,9 +16,9 @@
 - `material_type` (6 SFX buckets): `paper` | `plastic` | `metal` | `glass` | `fabric` | `wood_ceramic`.
 
 ## Window, UX & Non-Goals
-- Dual-mode desktop app (`scripts/WindowController.gd`):
-  - **Mini Mode**: `420x260` borderless, draggable, optional Always On Top, shows clean Home Room only.
-  - **Full Mode**: `1280x720` for sorting clutter, Compendium, and fixed-anchor decor switching.
+- Dual-mode desktop app (`scripts/WindowController.gd`, 16:9 base):
+  - **Mini Mode**: `420x236` borderless, draggable, optional Always On Top, shows clean 2-wall dollhouse Home Room only.
+  - **Expand Mode**: Non-fullscreen single-window expansion (`960x540` default, user-resizable between `640x360` and ~half-screen max) for zoomed-in sorting areas (desk, bedside, future living room; travel suitcase/hotel when abroad), Compendium, and fixed-anchor decor switching.
 - Organizing feel: Zero failure states (wrong bin gently bounces back), juicy squash & stretch Tweens, missing audio/texture assets must degrade gracefully with placeholders + `push_warning`, never crash.
 - **Strict Non-Goals**:
   - No free-placement / isometric grid furniture building (fixed perspective anchors only).
@@ -32,6 +32,6 @@
 
 ## On-Demand Docs (Read Only When Relevant)
 - `docs/GDD.md`: Core loop, Non-Goals, MVP checklist.
-- `docs/ROOM_ASSET_SPEC.md`: 3-wall room layers (2560x1440, 2x) & 6 fixed decor anchors.
+- `docs/ROOM_ASSET_SPEC.md`: 2-wall dollhouse room layers (2560x1440, 2x, 16:9) & 6 fixed decor anchors.
 - `docs/SET_UNLOCKS.md`: MVP 3 sets, ambient tracks, and `save.json` schema.
 - `docs/ITEM_CATALOG.md`: 75-item draft catalog & excuse copywriting.
