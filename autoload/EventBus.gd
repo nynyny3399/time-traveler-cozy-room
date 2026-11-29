@@ -4,6 +4,7 @@ extends Node
 ## 負責在 UI、視窗系統、整理玩法、圖鑑與音效系統之間解耦傳遞訊號。
 
 signal item_sorted(item_id: String, category: String)
+signal sorting_session_completed(sorted_item_ids: Array[String])
 signal compendium_unlocked(item_id: String)
 signal decor_unlocked(decor_id: String)
 signal audio_track_unlocked(track_id: String)

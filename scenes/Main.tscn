@@ -1,9 +1,10 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/WindowController.gd" id="2_win"]
 [ext_resource type="Script" path="res://scripts/HomeRoomView.gd" id="3_room"]
 [ext_resource type="Script" path="res://scripts/AudioMixerPanel.gd" id="4_mixer"]
+[ext_resource type="PackedScene" path="res://scenes/SortingScene.tscn" id="5_sorting"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 bg_color = Color(0.18, 0.15, 0.14, 0.92)
@@ -121,6 +122,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "時空囤物癖的療癒小窩 — Full Mode"
 text_overrun_behavior = 3
+
+[node name="SortButton" type="Button" parent="MainLayout/TopBar/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "整理行李箱"
 
 [node name="AlwaysOnTopButton" type="Button" parent="MainLayout/TopBar/TopBarRow"]
 unique_name_in_owner = true
@@ -285,9 +291,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_suitcase")
 
 [node name="SuitcaseLabel" type="Label" parent="MainLayout/ContentArea/HomeRoomView/SuitcasePlaceholder"]
 layout_mode = 2
-text = "門口行李箱"
+text = "門口行李箱 (點我整理)"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="SortingScene" parent="MainLayout/ContentArea" instance=ExtResource("5_sorting")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="MixerOverlay" type="ScrollContainer" parent="MainLayout/ContentArea"]
 unique_name_in_owner = true

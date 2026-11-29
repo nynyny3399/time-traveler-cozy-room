@@ -9,6 +9,7 @@ extends Control
 ## - 門口待整理行李箱佔位提示
 
 signal background_drag_input(event: InputEvent)
+signal suitcase_clicked()
 
 @onready var _traveler_box: PanelContainer = %TravelerPlaceholder
 @onready var _decor_left: PanelContainer = %DecorAnchorLeft
@@ -24,6 +25,8 @@ func _ready() -> void:
 	_setup_interactive_placeholder(_decor_left, "wood_ceramic")
 	_setup_interactive_placeholder(_decor_right, "metal")
 	_setup_interactive_placeholder(_suitcase_hint, "plastic")
+	if _suitcase_hint != null:
+		_suitcase_hint.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if _traveler_box != null:
 		_traveler_box.resized.connect(_update_traveler_pivot)
 	call_deferred("_start_traveler_idle_tween")
@@ -51,6 +54,8 @@ func _on_placeholder_clicked(event: InputEvent, node: Control, material_type: St
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			AudioManager.play_sfx_by_material(material_type)
 			_play_bounce_tween(node)
+			if node == _suitcase_hint:
+				suitcase_clicked.emit()
 
 
 func _play_bounce_tween(node: Control) -> void:

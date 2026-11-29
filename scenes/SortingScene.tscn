@@ -1,0 +1,223 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/SortingScene.gd" id="1_sort"]
+[ext_resource type="Script" path="res://scripts/SortingBin.gd" id="2_bin"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.22, 0.19, 0.17, 0.94)
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clutter_bg"]
+bg_color = Color(0.86, 0.79, 0.70, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.58, 0.46, 0.36, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast"]
+bg_color = Color(0.16, 0.14, 0.13, 0.88)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_complete_card"]
+bg_color = Color(0.20, 0.17, 0.15, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.94, 0.80, 0.50, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+
+[node name="SortingScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sort")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.32, 0.27, 0.23, 1)
+
+[node name="MainVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderPanel" type="PanelContainer" parent="MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderRow" type="HBoxContainer" parent="MainVBox/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SceneTitle" type="Label" parent="MainVBox/HeaderPanel/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "門口待拆行李箱 — 整理模式"
+
+[node name="ProgressLabel" type="Label" parent="MainVBox/HeaderPanel/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "整理進度：0 / 12"
+
+[node name="ProgressBar" type="ProgressBar" parent="MainVBox/HeaderPanel/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 12.0
+show_percentage = false
+
+[node name="RespawnButton" type="Button" parent="MainVBox/HeaderPanel/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "重新散落"
+
+[node name="BackHomeButton" type="Button" parent="MainVBox/HeaderPanel/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "返回自宅"
+
+[node name="BodyMargin" type="MarginContainer" parent="MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="BodyVBox" type="VBoxContainer" parent="MainVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ClutterFrame" type="PanelContainer" parent="MainVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_clutter_bg")
+
+[node name="ClutterArea" type="Control" parent="MainVBox/BodyMargin/BodyVBox/ClutterFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_contents = false
+
+[node name="BinsRow" type="HBoxContainer" parent="MainVBox/BodyMargin/BodyVBox"]
+custom_minimum_size = Vector2(0, 126)
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ModernBin" type="PanelContainer" parent="MainVBox/BodyMargin/BodyVBox/BinsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_bin")
+
+[node name="ArtifactBin" type="PanelContainer" parent="MainVBox/BodyMargin/BodyVBox/BinsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_bin")
+
+[node name="ToastPanel" type="PanelContainer" parent="MainVBox/BodyMargin/BodyVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_toast")
+
+[node name="ToastLabel" type="Label" parent="MainVBox/BodyMargin/BodyVBox/ToastPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "提示：拖曳物品進下方箱子，或直接「單擊」物品自動拋物線飛入！"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CompletionOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.07, 0.06, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="CompletionOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CompletionCard" type="PanelContainer" parent="CompletionOverlay/CenterContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_complete_card")
+
+[node name="CardVBox" type="VBoxContainer" parent="CompletionOverlay/CenterContainer/CompletionCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DoneTitle" type="Label" parent="CompletionOverlay/CenterContainer/CompletionCard/CardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "行李箱整理完畢！"
+horizontal_alignment = 1
+
+[node name="CompletionSummaryLabel" type="Label" parent="CompletionOverlay/CenterContainer/CompletionCard/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "所有物品都已經收進對應箱子了。"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CompletionOverlay/CenterContainer/CompletionCard/CardVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="AgainButton" type="Button" parent="CompletionOverlay/CenterContainer/CompletionCard/CardVBox/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "再整理一箱"
+
+[node name="FinishHomeButton" type="Button" parent="CompletionOverlay/CenterContainer/CompletionCard/CardVBox/ButtonsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+text = "返回乾淨自宅"
